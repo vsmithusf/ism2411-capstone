@@ -1,12 +1,12 @@
 """
-ISM2411 Capstone — [Your Dataset] Analysis
-Author: [Your Name]
+ISM2411 Capstone — Retail Store Sales Analysis
+Author: Van Smith
 Date:   [Submission Date]
 
 Business Questions:
-  1. [Your question 1]
-  2. [Your question 2]
-  3. [Your question 3]
+  1. Which category drives the most revenue, and is it the same in every region?
+  2. Which categories get returned most, and what do returns cost?
+  3. Do Corporate customers place bigger orders than Consumers?
 
 AI Disclosure: [What, if anything, you used AI for]
 """
@@ -40,6 +40,10 @@ df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
 df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
 df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
 
+# Copy dataset before excluding returns (negative unit_price)
+# Reason: Return statistics required for business question 2, cannot be excluded
+return_df = df.copy()
+
 # Exclude returns (negative unit_price)
 # Reason: question focuses on forward sales; returns analyzed separately
 df = df[df["unit_price"] >= 0]
@@ -62,6 +66,17 @@ df["product_category"] = df["product_category"].replace(
 df = df.drop_duplicates()
 print("Clean shape:", df.shape)
 
+# Clean copied dataset
+# Reason: Previous cleaning past returns exclusion skipped when dataset was copied; necessary to clean before calculating return statistics
+return_df = return_df[return_df["quantity_sold"] != 9999]
+return_df["quantity_sold"] = return_df["quantity_sold"].fillna(return_df["quantity_sold"].median())
+return_df["product_category"] = return_df["product_category"].str.strip().str.title()
+return_df["product_category"] = return_df["product_category"].replace(
+    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+)
+return_df = return_df.drop_duplicates()
+print("Clean shape:", return_df.shape)
+
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
 df["revenue"] = df["unit_price"] * df["quantity_sold"]
 df["month"] = df["order_date"].dt.month
@@ -74,10 +89,18 @@ print("\nRevenue by region:")
 print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
-# [State your question in a comment]
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
-# [Write a one-sentence finding in a comment]
+# Which category drives the most revenue, and is it the same in every region?
+by_category = df.groupby(["product_category", "region"]).agg({"revenue" : "sum"}).reset_index().sort_values(["region", "revenue"], ascending=False)
+print(by_category)
+plt.figure(figsize=(10, 5))
+sns.barplot(data=by_category, x="region", y="revenue", hue="product_category")
+plt.title('Revenue per Region by Category')
+plt.xlabel("Region"); plt.ylabel("Revenue ($)")
+plt.legend(title="Product Category")
+plt.tight_layout()
+plt.savefig("charts/q1_revenue_by_category.png", dpi=150)
+plt.show()
+# Electronics drives the most revenue, which is consistent for each region, as seen in the bar graph.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
 # [State your question]
