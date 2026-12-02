@@ -8,7 +8,7 @@ Business Questions:
   2. Which categories get returned most, and what do returns cost?
   3. Do Corporate customers place bigger orders than Consumers?
 
-AI Disclosure: [What, if anything, you used AI for]
+AI Disclosure: AI was used to look up appropriate syntax for business questions. All interpretations and analysis of business questions were done without AI assistance.
 """
 
 import pandas as pd
@@ -103,8 +103,29 @@ plt.show()
 # Electronics drives the most revenue, which is consistent for each region, as seen in the bar graph.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
+# Which categories get returned most, and what do returns cost?
+return_rows = return_df.loc[return_df["unit_price"] < 0].copy()
+return_rows["return_cost"] = (return_rows["unit_price"] * return_rows["quantity_sold"]).abs()
+category_returns = (return_rows.groupby("product_category", as_index=False).agg(return_count=("unit_price", "size"), return_cost=("return_cost", "sum"),).sort_values("return_count", ascending=False))
+print(category_returns)
+categories = category_returns["product_category"].tolist()
+x = range(len(categories))
+bar_width = 0.4
+fig, ax1 = plt.subplots(figsize=(12, 5))
+ax2 = ax1.twinx()
+ax1.bar([i - bar_width / 2 for i in x], category_returns["return_count"], width=bar_width, color="#006747",)
+ax2.bar([i + bar_width / 2 for i in x], category_returns["return_cost"], width=bar_width, color="#CFC493",)
+ax1.set_xticks(list(x))
+ax1.set_xticklabels(categories)
+ax1.set_xlabel("Product Category")
+ax1.set_ylabel("Total Returns", color="#006747")
+ax2.set_ylabel("Return Cost ($)", color="#CFC493")
+ax1.tick_params(axis="y", labelcolor="#006747")
+ax2.tick_params(axis="y", labelcolor="#CFC493")
+fig.tight_layout()
+plt.savefig("charts/q2_returns_by_category.png", dpi=150)
+plt.show()
+# Furniture gets returned the most of all the categories, with a total return cost of $22364.53.
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # [State your question]
