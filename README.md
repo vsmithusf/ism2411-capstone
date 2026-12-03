@@ -26,3 +26,7 @@ From this folder:
 ```
 python3 capstone_vansmith.py
 ```
+
+## AI Disclosure
+
+AI was used to look up appropriate syntax for business questions 2 & 3. All interpretations and analysis of business questions were done without AI assistance.
