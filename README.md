@@ -2,7 +2,7 @@
 
 **Name:** Van Smith
 
-(add video here)
+[![Capstone video](https://img.youtube.com/vi/l6-E0pdMvm0/0.jpg)](https://www.youtube.com/watch?v=l6-E0pdMvm0)
 
 ## Required packages:
 
