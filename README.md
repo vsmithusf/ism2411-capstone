@@ -4,22 +4,22 @@
 
 (add video here)
 
-## How to Run
+## Required packages:
 
-Required packages:
-
-- Pandas
+- ## [Pandas](https://pandas.pydata.org/)
 ```
 pip install pandas
 ```
-- Matplotlib
+- ## [Matplotlib](https://matplotlib.org/stable/)
 ```
 pip install matplotlib
 ```
-- Seaborn
+- ## [Seaborn](https://seaborn.pydata.org/)
 ```
 pip install seaborn
 ```
+
+## How to run:
 
 From this folder:
 
