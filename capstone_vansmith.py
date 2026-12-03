@@ -1,7 +1,7 @@
 """
 ISM2411 Capstone — Retail Store Sales Analysis
 Author: Van Smith
-Date:   [Submission Date]
+Date:   12/3/2026
 
 Business Questions:
   1. Which category drives the most revenue, and is it the same in every region?
