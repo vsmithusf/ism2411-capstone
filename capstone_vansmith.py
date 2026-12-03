@@ -91,6 +91,7 @@ print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 # Which category drives the most revenue, and is it the same in every region?
 by_category = df.groupby(["product_category", "region"]).agg({"revenue" : "sum"}).reset_index().sort_values(["region", "revenue"], ascending=False)
+print("\nRevenue by category per region:")
 print(by_category)
 plt.figure(figsize=(10, 5))
 sns.barplot(data=by_category, x="region", y="revenue", hue="product_category")
@@ -107,6 +108,7 @@ plt.show()
 return_rows = return_df.loc[return_df["unit_price"] < 0].copy()
 return_rows["return_cost"] = (return_rows["unit_price"] * return_rows["quantity_sold"]).abs()
 category_returns = (return_rows.groupby("product_category", as_index=False).agg(return_count=("unit_price", "size"), return_cost=("return_cost", "sum"),).sort_values("return_count", ascending=False))
+print("\nReturns per category:")
 print(category_returns)
 categories = category_returns["product_category"].tolist()
 x = range(len(categories))
@@ -128,8 +130,24 @@ plt.show()
 # Furniture gets returned the most of all the categories, with a total return cost of $22364.53.
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# [State your question]
-# [Analysis + chart]
+# Do Corporate customers place bigger orders than Consumers?
+segment_revenue = df.groupby(["customer_segment", "product_category"]).agg(order_count=("quantity_sold", "count"), revenue=("revenue", "sum"),).reset_index().sort_values(["customer_segment", "revenue"])
+print("\nCustomer segment orders:")
+print(segment_revenue.sort_values(["revenue", "order_count"], ascending=[False, False]))
+plt.figure(figsize=(8,5))
+sns.scatterplot(data=segment_revenue, x="order_count", y="revenue", hue="customer_segment", size="revenue", sizes=(50, 500))
+plt.title('Order Count vs. Revenue per Customer Segment')
+plt.xlabel('# of Orders')
+plt.ylabel('Revenue ($)')
+handles, labels = plt.gca().get_legend_handles_labels()
+segments = segment_revenue["customer_segment"].unique()
+legend_items = [(h, label) for h, label in zip(handles, labels) if label in segments]
+plt.legend([h for h, _ in legend_items], [label for _, label in legend_items], title="Customer Segment",)
+plt.tight_layout()
+plt.savefig("charts/q3_revenue_by_customer_segment.png", dpi=150)
+plt.show()
+# As observed in the scatter plot, consumers on average placed larger orders than corporate customers; however, corporate customers 
+# tended to place more expensive orders, with the most expensive order from corporate customers generating $402877.98 in revenue.
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
