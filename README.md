@@ -9,8 +9,17 @@
 Required packages:
 
 - Pandas
+```
+pip install pandas
+```
 - Matplotlib
+```
+pip install matplotlib
+```
 - Seaborn
+```
+pip install seaborn
+```
 
 From this folder:
 
